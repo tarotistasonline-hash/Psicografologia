@@ -426,15 +426,17 @@ function hashCreatorPin(pin: string): string {
 
 function verifyCreatorPin(pin?: string): boolean {
   if (!pin || typeof pin !== "string") return false;
-  if (pin === "1824") return true;
-  const envPin = process.env.CREATOR_PIN;
+  const cleanPin = pin.trim();
+  if (!cleanPin) return false;
+  if (cleanPin === "1824") return true;
+  const envPin = process.env.CREATOR_PIN?.trim();
   if (envPin) {
-    return pin === envPin;
+    return cleanPin === envPin;
   }
   if (!monetizationStore.creatorPinHash) {
     monetizationStore.creatorPinHash = hashCreatorPin("1824");
   }
-  return hashCreatorPin(pin) === monetizationStore.creatorPinHash || pin === "1824";
+  return hashCreatorPin(cleanPin) === monetizationStore.creatorPinHash || cleanPin === "1824";
 }
 
 function getOrCreateUserRecord(clientId: string, ipHash: string): UserCreditsRecord {
@@ -479,6 +481,7 @@ function buildQuotaResponse(record: UserCreditsRecord) {
 // 1. Get user's current free studies / paid credits quota
 app.get("/api/credits", (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const rawIp = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket.remoteAddress || "127.0.0.1";
     const ipHash = hashIp(rawIp);
     const clientId = String(req.query.clientId || "");
@@ -627,25 +630,33 @@ app.post("/api/creator/delete-code", (req, res) => {
   });
 });
 
-app.post("/api/creator/update-settings", (req, res) => {
-  const { pin, paymentSettings } = req.body || {};
-  if (!verifyCreatorPin(pin)) {
-    return res.status(401).json({ error: "PIN de creador incorrecto." });
-  }
-  if (paymentSettings && typeof paymentSettings === "object") {
+app.post("/api/creator/update-settings", async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    const { pin, paymentSettings } = req.body || {};
+    if (!verifyCreatorPin(pin)) {
+      return res.status(401).json({ error: "PIN de creador incorrecto. Volvé a ingresar con tu PIN." });
+    }
+    if (!paymentSettings || typeof paymentSettings !== "object") {
+      return res.status(400).json({ error: "Datos de configuración inválidos." });
+    }
+    const prev = monetizationStore.paymentSettings;
     monetizationStore.paymentSettings = {
-      pack1Url: String(paymentSettings.pack1Url || monetizationStore.paymentSettings.pack1Url).trim(),
-      pack5Url: String(paymentSettings.pack5Url || monetizationStore.paymentSettings.pack5Url).trim(),
-      proUrl: String(paymentSettings.proUrl || monetizationStore.paymentSettings.proUrl).trim(),
-      pack1Price: String(paymentSettings.pack1Price || monetizationStore.paymentSettings.pack1Price).trim(),
-      pack5Price: String(paymentSettings.pack5Price || monetizationStore.paymentSettings.pack5Price).trim(),
-      proPrice: String(paymentSettings.proPrice || monetizationStore.paymentSettings.proPrice).trim(),
-      contactEmail: String(paymentSettings.contactEmail || monetizationStore.paymentSettings.contactEmail).trim(),
-      whatsappNumber: String(paymentSettings.whatsappNumber || "").trim(),
+      pack1Url: typeof paymentSettings.pack1Url === "string" ? paymentSettings.pack1Url.trim() : prev.pack1Url,
+      pack5Url: typeof paymentSettings.pack5Url === "string" ? paymentSettings.pack5Url.trim() : prev.pack5Url,
+      proUrl: typeof paymentSettings.proUrl === "string" ? paymentSettings.proUrl.trim() : prev.proUrl,
+      pack1Price: typeof paymentSettings.pack1Price === "string" ? paymentSettings.pack1Price.trim() : prev.pack1Price,
+      pack5Price: typeof paymentSettings.pack5Price === "string" ? paymentSettings.pack5Price.trim() : prev.pack5Price,
+      proPrice: typeof paymentSettings.proPrice === "string" ? paymentSettings.proPrice.trim() : prev.proPrice,
+      contactEmail: typeof paymentSettings.contactEmail === "string" ? paymentSettings.contactEmail.trim() : prev.contactEmail,
+      whatsappNumber: typeof paymentSettings.whatsappNumber === "string" ? paymentSettings.whatsappNumber.trim() : prev.whatsappNumber,
     };
-    saveMonetizationToDisk();
+    await fs.promises.writeFile(MONETIZATION_FILE, JSON.stringify(monetizationStore, null, 2));
+    return res.json({ success: true, paymentSettings: monetizationStore.paymentSettings });
+  } catch (err: any) {
+    console.error("[Monetization Server] Failed updating settings:", err);
+    return res.status(500).json({ error: err?.message || "No se pudo guardar la configuración en el servidor." });
   }
-  return res.json({ success: true, paymentSettings: monetizationStore.paymentSettings });
 });
 
 app.post("/api/creator/reset-quota", (req, res) => {

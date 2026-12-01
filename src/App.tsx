@@ -2448,7 +2448,10 @@ ${shareUrl}`;
         isOpen={showPaywallModal}
         onClose={() => setShowPaywallModal(false)}
         quota={userQuota}
-        onQuotaUpdated={(next) => setUserQuota(next)}
+        onQuotaUpdated={(next) => {
+          setUserQuota(next);
+          cacheQuota(next);
+        }}
         language={language}
         limitReachedTrigger={limitReachedTrigger}
       />
@@ -2458,7 +2461,10 @@ ${shareUrl}`;
         isOpen={showCreatorMonetizationModal}
         onClose={() => setShowCreatorMonetizationModal(false)}
         quota={userQuota}
-        onQuotaUpdated={(next) => setUserQuota(next)}
+        onQuotaUpdated={(next) => {
+          setUserQuota(next);
+          cacheQuota(next);
+        }}
         language={language}
       />
 

@@ -79,6 +79,8 @@ import { OfflineIndicator } from "./components/OfflineIndicator";
 import { PaywallModal } from "./components/PaywallModal";
 import { CreatorMonetizationModal } from "./components/CreatorMonetizationModal";
 import { StudyHistoryView } from "./components/StudyHistoryView";
+import { WelcomeVoiceover } from "./components/WelcomeVoiceover";
+import { PortadaShowcase } from "./components/PortadaShowcase";
 import { cacheQuota, fetchUserQuota, getCachedQuota } from "./lib/credits";
 import { deleteStudyFromHistory, getStudyHistory, saveStudyToHistory } from "./lib/studyHistory";
 import { motion } from "motion/react";
@@ -1019,11 +1021,11 @@ ${shareUrl}`;
   const AdSenseBanner = () => null;
 
   return (
-    <div className="dark min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans relative overflow-hidden pb-20 md:pb-0">
+    <div className="dark min-h-screen bg-transparent isolate text-slate-100 flex flex-col font-sans relative overflow-x-hidden pb-20 md:pb-0">
       <VibrantBackground />
       
       {/* Dynamic Header */}
-      <header className="sticky top-0 z-40 w-full bg-slate-900/85 backdrop-blur-md border-b border-slate-800 print:hidden" id="main-header">
+      <header className="sticky top-0 z-40 w-full bg-slate-950/75 backdrop-blur-xl border-b border-slate-800/80 print:hidden" id="main-header">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <div className="flex items-center gap-2.5 shrink-0">
@@ -1144,70 +1146,80 @@ ${shareUrl}`;
           <>
 
             {/* Welcome Section */}
-            <section className="text-center max-w-3xl mx-auto mt-2 print:hidden" id="hero-welcome">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1 rounded-full mb-3 border border-indigo-100 dark:border-indigo-900">
-            <Sparkles className="w-3.5 h-3.5" />
-            {language === "es" ? "🎉 ¡Test de Personalidad Grafológica Divertido!" : language === "pt" ? "Psicologia Científica & Perícia Grafotécnica" : "Scientific Handwriting Analysis & Personality Profiling"}
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif tracking-tight leading-tight sm:leading-snug text-slate-900 dark:text-white max-w-3xl mx-auto font-normal">
-            {language === "es" ? (
-              <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  ¿Qué revela
-                </span>
-                <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
-                  tu letra
-                </span>
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  acerca de tu personalidad?
-                </span>
-              </span>
-            ) : language === "pt" ? (
-              <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  O que a
-                </span>
-                <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
-                  sua caligrafia
-                </span>
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  revela sobre você?
-                </span>
-              </span>
-            ) : (
-              <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  What does
-                </span>
-                <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
-                  your handwriting
-                </span>
-                <span className="font-serif italic font-normal text-slate-800 dark:text-slate-100">
-                  reveal about you?
-                </span>
-              </span>
-            )}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
-            {t.appSub}
-          </p>
-          <div className="mt-4.5 flex justify-center">
-            <button
-              onClick={() => setMainView("blog")}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 px-4.5 py-2.5 rounded-2xl border border-indigo-200/60 dark:border-indigo-800/80 cursor-pointer transition-all shadow-xs group"
+            <motion.section
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+              className="text-center max-w-3xl mx-auto mt-2 print:hidden"
+              id="hero-welcome"
             >
-              <BookOpen className="w-4 h-4 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
-              <span>
-                {language === "es"
-                  ? "📚 ¡Nuevo! Blog Científico"
-                  : language === "pt"
-                  ? "📚 Novo! Blog Científico"
-                  : "📚 New! Scientific Blog"}
-              </span>
-              <ChevronRight className="w-3.5 h-3.5 text-indigo-500 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </section>
+              <p className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-amber-300/95 tracking-wide mb-2.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>
+                  {language === "es"
+                    ? "Exploración Grafológica Cercana y Personalizada"
+                    : language === "pt"
+                    ? "Exploração Grafológica Próxima e Personalizada"
+                    : "Warm Handwriting Analysis & Personality Profiling"}
+                </span>
+              </p>
+              <h2
+                className="text-3xl sm:text-4xl lg:text-5xl font-serif tracking-tight leading-tight sm:leading-snug text-white max-w-3xl mx-auto font-normal"
+                style={{ textWrap: "balance" }}
+              >
+                {language === "es" ? (
+                  <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <span className="font-serif italic font-normal text-slate-100">
+                      ¿Qué revela
+                    </span>
+                    <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-amber-300 via-rose-400 to-purple-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
+                      tu letra
+                    </span>
+                    <span className="font-serif italic font-normal text-slate-100">
+                      acerca de tu personalidad?
+                    </span>
+                  </span>
+                ) : language === "pt" ? (
+                  <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <span className="font-serif italic font-normal text-slate-100">
+                      O que a
+                    </span>
+                    <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-amber-300 via-rose-400 to-purple-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
+                      sua caligrafia
+                    </span>
+                    <span className="font-serif italic font-normal text-slate-100">
+                      revela sobre você?
+                    </span>
+                  </span>
+                ) : (
+                  <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <span className="font-serif italic font-normal text-slate-100">
+                      What does
+                    </span>
+                    <span className="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-amber-300 via-rose-400 to-purple-400 bg-clip-text text-transparent px-1.5 transform -rotate-2 inline-block drop-shadow-xs">
+                      your handwriting
+                    </span>
+                    <span className="font-serif italic font-normal text-slate-100">
+                      reveal about you?
+                    </span>
+                  </span>
+                )}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed max-w-2xl mx-auto">
+                {t.appSub}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <WelcomeVoiceover language={language} autoPlayEnabled={!isSharedReport} />
+                <button
+                  onClick={() => setMainView("blog")}
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-100 bg-slate-900/70 hover:bg-slate-800/90 backdrop-blur-md px-4.5 py-2.5 rounded-2xl border border-purple-400/25 hover:border-purple-400/50 cursor-pointer transition-all shadow-xs group whitespace-nowrap shrink-0"
+                >
+                  <BookOpen className="w-4 h-4 text-amber-300 group-hover:scale-110 transition-transform shrink-0" />
+                  <span>Blog</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-purple-300 group-hover:translate-x-1 transition-transform shrink-0" />
+                </button>
+              </div>
+            </motion.section>
 
         <AdSenseBanner slot="header-top-banner" className="max-w-3xl mx-auto mt-2" />
 
@@ -1268,19 +1280,18 @@ ${shareUrl}`;
           <div className="lg:col-span-5 flex flex-col gap-6 print:hidden" id="input-column">
             
             {/* Writing Instructions Guide */}
-            <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-3.5 relative overflow-hidden group/instr">
-              <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-600"></div>
+            <div className="bg-slate-900/65 backdrop-blur-xl p-5 rounded-3xl border border-slate-800/80 shadow-lg flex flex-col gap-3.5 relative overflow-hidden group/instr">
               <div className="flex items-center justify-between" id="instructions-header">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-lg text-indigo-600 dark:text-indigo-400">
-                    <Sparkles className="w-4 h-4 animate-pulse" />
+                  <div className="p-2 bg-amber-500/15 border border-amber-400/25 rounded-xl text-amber-300">
+                    <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                      {language === "es" ? "🎮 ¿Cómo funciona el juego?" : language === "pt" ? "📋 Instruções de Escrita" : "📋 Writing Guidelines"}
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                      {language === "es" ? "¿Cómo funciona?" : language === "pt" ? "Instruções de Escrita" : "Writing Guidelines"}
                     </h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {language === "es" ? "¡Descubrí tu perfil en 3 sencillos pasos!" : language === "pt" ? "Para uma análise grafológica precisa" : "For accurate graphological profiling"}
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {language === "es" ? "Descubrí tu perfil en 3 pasos simples" : language === "pt" ? "Para uma análise grafológica precisa" : "For accurate graphological profiling"}
                     </p>
                   </div>
                 </div>
@@ -1407,27 +1418,27 @@ ${shareUrl}`;
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col gap-5">
+            <div id="input-tabs-card" className="bg-slate-900/65 backdrop-blur-xl p-5 rounded-3xl border border-slate-800/80 shadow-lg flex flex-col gap-5">
               
-              <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-indigo-500" />
+              <div className="border-b border-slate-800/80 pb-3">
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-amber-400" />
                   {t.inputSectionTitle}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   {t.inputSectionSub}
                 </p>
               </div>
 
               {/* Tabs Navigation */}
-              <div className="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl text-[11px] sm:text-xs font-semibold animate-fade-in">
+              <div className="grid grid-cols-4 gap-1 bg-slate-950/80 p-1 rounded-2xl border border-slate-800/80 text-[11px] sm:text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setActiveTab("presets")}
-                  className={`py-2 px-0.5 rounded-lg text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
+                  className={`py-2 px-0.5 rounded-xl text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
                     activeTab === "presets"
-                      ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs font-black"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200"
+                      ? "bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 shadow-xs font-bold"
+                      : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
                   {t.tabPresets}
@@ -1435,10 +1446,10 @@ ${shareUrl}`;
                 <button
                   type="button"
                   onClick={() => setActiveTab("canvas")}
-                  className={`py-2 px-0.5 rounded-lg text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
+                  className={`py-2 px-0.5 rounded-xl text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
                     activeTab === "canvas"
-                      ? "bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 font-black shadow-xs"
-                      : "animate-blink-yellow-orange font-black hover:text-orange-500"
+                      ? "bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-200 border border-amber-400/30 font-bold shadow-xs"
+                      : "text-amber-300/90 hover:text-amber-200 font-bold"
                   }`}
                 >
                   {t.tabCanvas}
@@ -1446,10 +1457,10 @@ ${shareUrl}`;
                 <button
                   type="button"
                   onClick={() => setActiveTab("upload")}
-                  className={`py-2 px-0.5 rounded-lg text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
+                  className={`py-2 px-0.5 rounded-xl text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
                     activeTab === "upload"
-                      ? "bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 font-black shadow-xs"
-                      : "animate-blink-yellow-orange font-black hover:text-orange-500"
+                      ? "bg-gradient-to-r from-amber-500/20 to-rose-500/20 text-amber-200 border border-amber-400/30 font-bold shadow-xs"
+                      : "text-rose-300/90 hover:text-rose-200 font-bold"
                   }`}
                 >
                   {t.tabUpload}
@@ -1457,10 +1468,10 @@ ${shareUrl}`;
                 <button
                   type="button"
                   onClick={() => setActiveTab("guided")}
-                  className={`py-2 px-0.5 rounded-lg text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
+                  className={`py-2 px-0.5 rounded-xl text-center transition-all cursor-pointer text-[10px] sm:text-xs ${
                     activeTab === "guided"
-                      ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200"
+                      ? "bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 shadow-xs font-bold"
+                      : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
                   {t.tabGuided}
@@ -2181,23 +2192,16 @@ ${shareUrl}`;
 
               </motion.div>
             ) : (
-              <div className="bg-white dark:bg-slate-900/60 p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col items-center text-center justify-center py-20">
-                <FileHeart className="w-12 h-12 text-slate-300 dark:text-slate-700 animate-pulse" />
-                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 mt-4">
-                  {language === "es" 
-                    ? "¡Todavía no armamos ningún informe!" 
-                    : language === "pt" 
-                    ? "Nenhum laudo gerado ainda" 
-                    : "No report generated yet"}
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
-                  {language === "es" 
-                    ? "Por favor, dibujá tu firma, subí una foto o respondé las preguntas del cuestionario en el menú lateral para activar el panel."
-                    : language === "pt" 
-                    ? "Por favor, envie sua caligrafia ou responda ao questionário no menu lateral para visualizar os indicadores."
-                    : "Please upload, draw, or answer the questionnaire in the sidebar to populate the indicators dashboard."}
-                </p>
-              </div>
+              <PortadaShowcase
+                language={language}
+                onOpenTab={(tab) => {
+                  setActiveTab(tab);
+                  setTimeout(() => {
+                    document.getElementById("input-tabs-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }, 60);
+                }}
+                onSelectPreset={handlePresetChange}
+              />
             )}
 
           </div>

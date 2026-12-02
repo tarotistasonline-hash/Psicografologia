@@ -47,7 +47,8 @@ export const WelcomeVoiceover: React.FC<Props> = ({
         await audio.play();
         hasPlayedOnceRef.current = true;
       } catch {
-        // Browser blocked unmuted autoplay (common on mobile until first touch)
+        // Browser blocked unmuted autoplay until user's first gesture.
+        // Automatically play on the very first touch/click/key without requiring any visual instruction or click on banners.
         const unlockOnFirstInteraction = () => {
           if (hasPlayedOnceRef.current) {
             cleanupListeners();
@@ -60,7 +61,7 @@ export const WelcomeVoiceover: React.FC<Props> = ({
               cleanupListeners();
             })
             .catch(() => {
-              // Wait for a valid activation gesture (e.g. tap/click/touchend)
+              // Ignore and keep listening for next user interaction
             });
         };
 
@@ -70,6 +71,7 @@ export const WelcomeVoiceover: React.FC<Props> = ({
           window.removeEventListener("touchend", unlockOnFirstInteraction, true);
           window.removeEventListener("click", unlockOnFirstInteraction, true);
           window.removeEventListener("keydown", unlockOnFirstInteraction, true);
+          window.removeEventListener("scroll", unlockOnFirstInteraction, true);
         };
 
         window.addEventListener("pointerdown", unlockOnFirstInteraction, { capture: true, passive: true });
@@ -77,6 +79,7 @@ export const WelcomeVoiceover: React.FC<Props> = ({
         window.addEventListener("touchend", unlockOnFirstInteraction, { capture: true, passive: true });
         window.addEventListener("click", unlockOnFirstInteraction, { capture: true, passive: true });
         window.addEventListener("keydown", unlockOnFirstInteraction, { capture: true, passive: true });
+        window.addEventListener("scroll", unlockOnFirstInteraction, { capture: true, passive: true });
         removeInteractionListeners = cleanup;
       }
     };

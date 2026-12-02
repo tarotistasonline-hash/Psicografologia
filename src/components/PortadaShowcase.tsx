@@ -161,7 +161,7 @@ export const PortadaShowcase: React.FC<PortadaShowcaseProps> = ({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="relative rounded-3xl border border-amber-500/20 bg-slate-900/65 backdrop-blur-xl p-5 sm:p-7 shadow-2xl overflow-hidden flex flex-col gap-6"
+      className="relative rounded-3xl border border-amber-400/35 bg-slate-900/65 backdrop-blur-xl p-5 sm:p-7 shadow-[0_0_28px_rgba(251,191,36,0.1)] overflow-hidden flex flex-col gap-6"
     >
       {/* Warm ambient glow corner inside showcase */}
       <div

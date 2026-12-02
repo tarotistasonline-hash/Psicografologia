@@ -12,8 +12,24 @@ if (import.meta.env.DEV && typeof navigator !== 'undefined' && 'serviceWorker' i
     }
   });
 } else {
-  // Register service worker in production for PWA offline support and auto-updates
-  registerSW({ immediate: true });
+  // Register service worker in production and refresh once when an updated SW takes control
+  let refreshing = false;
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+  }
+  registerSW({
+    immediate: true,
+    onRegisteredSW(_swUrl, registration) {
+      if (registration) {
+        registration.update().catch(() => {});
+      }
+    },
+  });
 }
 
 createRoot(document.getElementById('root')!).render(

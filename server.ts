@@ -180,10 +180,10 @@ app.post("/api/visits/record", (req, res) => {
       });
     }
 
-    // Deduplicate same pageLoadId (prevents React StrictMode double-counting on single mount)
+    // Deduplicate rapid double-fires within 3 seconds (allowing refreshes and new visits to count)
     const loadKey = pageLoadId ? String(pageLoadId) : activeKey;
     const alreadyRecordedThisLoad = recordedPageLoads.get(loadKey);
-    const duplicateWindowMs = pageLoadId ? 60 * 60 * 1000 : 3000;
+    const duplicateWindowMs = 3000;
 
     let isNewVisit = false;
     if (force || !alreadyRecordedThisLoad || now - alreadyRecordedThisLoad > duplicateWindowMs) {

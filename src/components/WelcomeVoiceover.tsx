@@ -5,92 +5,70 @@ interface Props {
   autoPlayEnabled?: boolean;
 }
 
+// Module-level global singleton and session tracker to prevent overlapping audio
+let globalActiveAudio: HTMLAudioElement | null = null;
+let hasPlayedInSession = false;
+
 export const WelcomeVoiceover: React.FC<Props> = ({
   language,
   autoPlayEnabled = true,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const hasPlayedOnceRef = useRef(false);
-
   const audioSrc = `/audio/welcome-${language}.wav`;
 
   useEffect(() => {
-    if (!autoPlayEnabled || hasPlayedOnceRef.current) {
-      return;
-    }
+    if (!autoPlayEnabled || hasPlayedInSession) return;
 
     const audio = new Audio(audioSrc);
     audio.preload = "auto";
     audioRef.current = audio;
 
-    const handleEnded = () => {
-      hasPlayedOnceRef.current = true;
-    };
-    const handlePlay = () => {
-      hasPlayedOnceRef.current = true;
-    };
-
-    audio.addEventListener("ended", handleEnded);
-    audio.addEventListener("play", handlePlay);
-
-    let removeInteractionListeners: (() => void) | null = null;
-
-    const cleanupListeners = () => {
-      if (removeInteractionListeners) {
-        removeInteractionListeners();
-        removeInteractionListeners = null;
-      }
-    };
-
-    const attemptPlay = async () => {
+    const attemptAutoPlay = async () => {
+      if (hasPlayedInSession) return;
       try {
+        if (globalActiveAudio) {
+          globalActiveAudio.pause();
+          globalActiveAudio.currentTime = 0;
+        }
+        globalActiveAudio = audio;
         await audio.play();
-        hasPlayedOnceRef.current = true;
+        hasPlayedInSession = true;
       } catch {
-        // Browser blocked unmuted autoplay until user's first gesture.
-        // Automatically play on the very first touch/click/key without requiring any visual instruction or click on banners.
-        const unlockOnFirstInteraction = () => {
-          if (hasPlayedOnceRef.current) {
-            cleanupListeners();
-            return;
+        // Browser blocked autoplay until first gesture; unlock silently on first interaction
+        const unlockAndPlay = () => {
+          if (hasPlayedInSession) return;
+          if (globalActiveAudio && globalActiveAudio !== audio) {
+            globalActiveAudio.pause();
+            globalActiveAudio.currentTime = 0;
           }
-          audio
-            .play()
-            .then(() => {
-              hasPlayedOnceRef.current = true;
-              cleanupListeners();
-            })
-            .catch(() => {
-              // Ignore and keep listening for next user interaction
-            });
+          globalActiveAudio = audio;
+          audio.play().then(() => {
+            hasPlayedInSession = true;
+            cleanup();
+          }).catch(() => {});
         };
 
         const cleanup = () => {
-          window.removeEventListener("pointerdown", unlockOnFirstInteraction, true);
-          window.removeEventListener("touchstart", unlockOnFirstInteraction, true);
-          window.removeEventListener("touchend", unlockOnFirstInteraction, true);
-          window.removeEventListener("click", unlockOnFirstInteraction, true);
-          window.removeEventListener("keydown", unlockOnFirstInteraction, true);
-          window.removeEventListener("scroll", unlockOnFirstInteraction, true);
+          window.removeEventListener("pointerdown", unlockAndPlay, true);
+          window.removeEventListener("touchstart", unlockAndPlay, true);
+          window.removeEventListener("click", unlockAndPlay, true);
+          window.removeEventListener("keydown", unlockAndPlay, true);
         };
 
-        window.addEventListener("pointerdown", unlockOnFirstInteraction, { capture: true, passive: true });
-        window.addEventListener("touchstart", unlockOnFirstInteraction, { capture: true, passive: true });
-        window.addEventListener("touchend", unlockOnFirstInteraction, { capture: true, passive: true });
-        window.addEventListener("click", unlockOnFirstInteraction, { capture: true, passive: true });
-        window.addEventListener("keydown", unlockOnFirstInteraction, { capture: true, passive: true });
-        window.addEventListener("scroll", unlockOnFirstInteraction, { capture: true, passive: true });
-        removeInteractionListeners = cleanup;
+        window.addEventListener("pointerdown", unlockAndPlay, { capture: true, passive: true });
+        window.addEventListener("touchstart", unlockAndPlay, { capture: true, passive: true });
+        window.addEventListener("click", unlockAndPlay, { capture: true, passive: true });
+        window.addEventListener("keydown", unlockAndPlay, { capture: true, passive: true });
       }
     };
 
-    attemptPlay();
+    attemptAutoPlay();
 
     return () => {
-      cleanupListeners();
       audio.pause();
-      audio.removeEventListener("ended", handleEnded);
-      audio.removeEventListener("play", handlePlay);
+      if (globalActiveAudio === audio) {
+        globalActiveAudio = null;
+      }
       audioRef.current = null;
     };
   }, [audioSrc, autoPlayEnabled]);
